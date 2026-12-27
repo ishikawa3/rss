@@ -1,26 +1,22 @@
 {
-  "name": "osmosfeed-template",
-  "version": "1.0.0",
-  "description": "Use this template to create the UI and content of an RSS feed reader.",
-  "main": "index.js",
+  "name": "rss",
+  "version": "2.0.0",
+  "description": "Personal RSS reader built as a static site for GitHub Pages.",
   "scripts": {
-    "build": "osmosfeed"
+    "build": "node scripts/build.mjs",
+    "test": "node --test scripts/*.test.mjs"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/osmoscraft/osmosfeed-template.git"
-  },
-  "keywords": [],
-  "author": "osmoscraft",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/osmoscraft/osmosfeed-template/issues"
-  },
-  "homepage": "https://github.com/osmoscraft/osmosfeed-template#readme",
   "dependencies": {
-    "@osmoscraft/osmosfeed": "^1.2.2"
+    "entities": "^9.0.0",
+    "feed": "^5.2.1",
+    "handlebars": "^4.7.10",
+    "htmlparser2": "^12.0.0",
+    "js-yaml": "^4.3.3",
+    "rss-parser": "^3.13.0"
   },
-  "overrides": {
-    "axios": "^1.20.0"
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   }
 }
