@@ -1,0 +1,32 @@
+# PR ごとに単体テストと実際のフィードでのビルドを行い、生成物を artifact に残す。
+# 公開(deploy)はしない。公開は update-feed.yaml が main への push と毎日の定期実行で行う。
+name: CI
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check output
+        run: |
+          set -euo pipefail
+          for f in index.html feed.atom cache.json favicon.ico sw.js; do test -s "public/$f"; done
+          jq -r '.sources[] | "\(.articles | length)\t\(.feedUrl)"' public/cache.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public
+          path: public
+          retention-days: 7

@@ -1,6 +1,6 @@
 # RSS Feed Reader
 
-[osmosfeed](https://github.com/osmoscraft/osmosfeed) を使ったパーソナルRSSリーダーです。  
+フィードを集めて静的サイトとして公開するパーソナルRSSリーダーです。  
 購読フィードは [`osmosfeed.yaml`](./osmosfeed.yaml) で管理しており、GitHub Actions により毎日自動更新されます。
 
 🌐 **公開URL**: https://ishikawa3.github.io/rss/
@@ -42,7 +42,7 @@
 | [JIRCAS](https://www.jircas.go.jp/) | 国際農林水産業研究センター |
 
 > **省庁別フィードの表示件数について**  
-> osmosfeed は各記事の日付として Atom の `<published>`（＝データセットの初回公開日）を使います。
+> ビルドは各記事の日付として Atom の `<published>`（＝データセットの初回公開日）を使います。
 > e-Gov データポータルのフィードには `<updated>`（メタデータ更新日）も含まれますが、
 > 更新されるのは大半が数年前に公開済みのデータセットのため、`cacheMaxDays: 30` の範囲には入りません。
 > 新規公開されるデータセットは全省庁合わせて月に数件程度で、省庁によっては数か月間ゼロになります。
@@ -90,7 +90,27 @@ sources:
 mainブランチにpushすると GitHub Actions が自動実行され、サイトが更新されます。  
 手動で実行したい場合は [Actions タブ](../../actions/workflows/update-feed.yaml) から「Run workflow」を押してください。
 
+## ビルドの仕組み
+
+[`scripts/build.mjs`](./scripts/build.mjs) がサイトを生成します（Node.js 22 以上）。
+
+```sh
+npm ci
+npm run build   # public/ に index.html・feed.atom・cache.json を書き出す
+npm test        # 単体テスト（ネットワーク不要）
+```
+
+1. `osmosfeed.yaml` の `cacheUrl`（公開中の `cache.json`）から前回までの記事を読み込む
+2. 各フィードを取得し、新しい記事だけ記事ページの meta タグから説明文・画像・語数を補う
+3. `cacheMaxDays`（既定30日）より古い記事を落とし、`includes/index.hbs` でページを描く
+4. `static/` を `public/` にコピーする
+
+以前は [osmosfeed](https://github.com/osmoscraft/osmosfeed) 1.15.1 を使っていましたが、
+2022年から更新がなく、本体に古い cheerio・axios などを同梱していて依存の更新では
+脆弱性を直せなかったため、同じ動作を `scripts/build.mjs` に移しました。
+設定ファイル名・テンプレートの変数・`cache.json` の形式は osmosfeed と同じです。
+
 ## 参考
 
-- [osmosfeed ドキュメント](https://github.com/osmoscraft/osmosfeed)
+- [osmosfeed](https://github.com/osmoscraft/osmosfeed)（移行元）
 - [awesome-japan-opendata](https://github.com/japan-opendata/awesome-japan-opendata)

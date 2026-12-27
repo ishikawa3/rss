@@ -29,9 +29,9 @@ jobs:
       - name: Setup Node.js environment
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
       - name: Install dependencies
-        run: npm i
+        run: npm ci
       - name: Build the feed
         run: npm run build
       - name: Upload Pages artifact
